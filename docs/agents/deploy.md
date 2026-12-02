@@ -1,6 +1,6 @@
 # Deployment
 
-The provided Compose files run gateway and `zerotts_server` in separate containers; the upstream image is CPU-only and contains no torch. For the host-run CUDA runtime and its packaging status, see `docs/agents/zerotts-cuda.md`. `docker compose` reads `COMPOSE_FILE` from `.env`; variables are documented in `.env.example`.
+The provided Compose files run gateway and `zerotts_server` in separate containers; the CPU upstream image contains no torch. The separate CUDA image uses the `server-cuda` extra. For the host-run CUDA runtime, see `docs/agents/zerotts-cuda.md`. `docker compose` reads `COMPOSE_FILE` from `.env`; variables are documented in `.env.example`.
 
 For the combined CPU stack, download weights with `uv run scripts/download_zerotts.sh`, copy `.env.example` to `.env`, select its combined `COMPOSE_FILE` and set `ZEROTTS_GATEWAY_API_KEY` if exposed. Then run:
 
@@ -11,6 +11,10 @@ curl -f localhost:8000/ready         # use GATEWAY_PORT if changed
 ```
 
 For gateway-only, supply a reachable upstream; for upstream-only, check `http://127.0.0.1:8080/health` instead (use `ZEROTTS_SERVER_PORT` if changed).
+
+## CUDA Compose
+
+Install a compatible NVIDIA driver and NVIDIA Container Toolkit configured for Docker. Extract the existing archive with `unzip models/ZeroTTS-torch.zip -d models/` (or provide the complete torch weights directory with manifest). Select `compose.yaml:compose.zerotts-cuda.yaml:compose.zerotts-stack.yaml` in `.env`, then use the combined-stack commands above. For upstream only select `compose.zerotts-cuda.yaml` and check `/health` on its host port. `ZEROTTS_CUDA_GPU` selects one host GPU by index or UUID, exposed as `cuda:0` in the container; each worker consumes VRAM. Config must keep `cfg_scale = 1`. The CUDA mount fails if the weights directory is missing. The image and weights are separate; do not use the CPU and CUDA upstream Compose files together. Deployment remains subject to operator listening and sign-off.
 
 ## Opt-in int8
 

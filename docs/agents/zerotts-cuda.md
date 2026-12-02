@@ -1,6 +1,6 @@
 # torch-cuda runtime
 
-Read this for `src/zerotts_server/torch_runtime.py`, CUDA weight building, GPU parity tests or benchmarks. Shared API, workers, streaming and CPU weights are in `docs/agents/zerotts-server.md`. ADR 0007 is proposed; the ASR comparison does not replace the operator's pending listening and deployment decision (`docs/reports/issue22-torch-cuda-quality-ab.md`). The provided Docker image and Compose files are CPU-only; CUDA image/Compose packaging is tracked in issue #23.
+Read this for `src/zerotts_server/torch_runtime.py`, CUDA weight building, GPU parity tests or benchmarks. Shared API, workers, streaming and CPU weights are in `docs/agents/zerotts-server.md`. ADR 0007 is proposed; the ASR comparison does not replace the operator's pending listening and deployment decision (`docs/reports/issue22-torch-cuda-quality-ab.md`). For the CUDA image and Compose deployment, see `docs/agents/deploy.md`; packaging does not imply operator sign-off.
 
 ## Run on a host
 

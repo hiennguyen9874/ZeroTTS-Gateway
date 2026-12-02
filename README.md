@@ -39,6 +39,8 @@ curl -f localhost:8000/ready
 | Gateway + upstream trên một node CPU | `compose.yaml:compose.zerotts.yaml:compose.zerotts-stack.yaml` |
 | Chỉ gateway (upstream ở nơi khác) | `compose.yaml` |
 | Chỉ upstream (node CPU riêng) | `compose.zerotts.yaml` |
+| Gateway + upstream CUDA | `compose.yaml:compose.zerotts-cuda.yaml:compose.zerotts-stack.yaml` |
+| Chỉ upstream CUDA | `compose.zerotts-cuda.yaml` |
 
 - Tải weights trước (`uv run scripts/download_zerotts.sh`); `models/` và `configs/` được mount read-only. Đổi config hoặc voice: `docker compose restart`, không cần build lại.
 - Chỉ gateway: đặt `ZEROTTS_GATEWAY_UPSTREAM_URL` tới upstream; `127.0.0.1` trong container là chính container (dùng `http://host.docker.internal:8080` cho upstream trên host, upstream phải listen `0.0.0.0`).
@@ -64,7 +66,7 @@ curl localhost:8000/v1/audio/voices
 ## Tuỳ chọn
 
 - **int8** (nhanh hơn, tạo trên host): `uv run --group quantize python scripts/quantize_zerotts.py --revision c2bfbd67dc648cac455077333f7cf5c18a2e3bb4`, rồi `ZEROTTS_SERVER_MODEL_DIR=models/ZeroTTS-int8 uv run zerotts-server --config configs/zerotts_server.toml`. Chi tiết: [docs/agents/deploy.md](docs/agents/deploy.md#opt-in-int8).
-- **CUDA** (chạy trên host, chưa có Docker): xem [docs/agents/zerotts-cuda.md](docs/agents/zerotts-cuda.md).
+- **CUDA Docker**: cần GPU NVIDIA, driver tương thích CUDA 12.6 (tối thiểu 525), NVIDIA Container Toolkit đã cấu hình cho Docker và Docker Compose hỗ trợ GPU. Giải nén weights torch đã có: `unzip models/ZeroTTS-torch.zip -d models/` để có `models/ZeroTTS-torch/manifest.json` cùng weights. Chọn `COMPOSE_FILE` CUDA ở trên trong `.env`, đặt API key nếu mở gateway ra ngoài, rồi chạy `docker compose up -d --build`. Chọn GPU host bằng `ZEROTTS_CUDA_GPU` (index hoặc UUID, mặc định `0`); trong container GPU đó là `cuda:0`. Kiểm tra `docker compose ps`, `docker compose logs zerotts` và `curl -f localhost:8000/ready` (chỉ upstream: `curl -f localhost:8080/health`). Runtime không tự chuyển sang CPU khi lỗi. Cần giữ `cfg_scale = 1` và đủ VRAM cho mỗi worker. CUDA vẫn chờ quyết định nghe/triển khai của operator; xem [docs/agents/zerotts-cuda.md](docs/agents/zerotts-cuda.md).
 
 ## Test
 

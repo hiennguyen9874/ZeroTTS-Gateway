@@ -1,0 +1,26 @@
+# CUDA upstream only, or combine with compose.yaml and compose.zerotts-stack.yaml.
+services:
+  zerotts:
+    build:
+      context: .
+      dockerfile: docker/zerotts_server_cuda.Dockerfile
+    image: ${ZEROTTS_CUDA_IMAGE:-zerotts-server:cuda}
+    restart: unless-stopped
+    environment:
+      ZEROTTS_SERVER_PORT: ${ZEROTTS_SERVER_LISTEN_PORT:-8080}
+      ZEROTTS_SERVER_RUNTIME: torch-cuda
+      ZEROTTS_SERVER_MODEL_DIR: /srv/models/ZeroTTS-torch
+      # The selected host GPU is exposed as cuda:0 inside the container.
+      ZEROTTS_SERVER_DEVICE: cuda:0
+    volumes:
+      - { type: bind, source: ./configs, target: /srv/configs, read_only: true, bind: { create_host_path: false } }
+      - { type: bind, source: ./models/ZeroTTS-torch, target: /srv/models/ZeroTTS-torch, read_only: true, bind: { create_host_path: false } }
+    ports:
+      - ${ZEROTTS_SERVER_BIND:-127.0.0.1}:${ZEROTTS_SERVER_PORT:-8080}:${ZEROTTS_SERVER_LISTEN_PORT:-8080}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${ZEROTTS_CUDA_GPU:-0}"]
+              capabilities: [gpu]
